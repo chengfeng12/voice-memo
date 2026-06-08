@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Delete, Param, Body, Query, Res, UseGuards } from '@nestjs/common'
+import { Controller, Get, Post, Delete, Param, Body, Query, Res } from '@nestjs/common'
 import { Response } from 'express'
 import { SessionService } from './session.service'
 import { CurrentUser } from '../../common/decorators/current-user.decorator'
-import { CreateSessionDto, ListSessionsQuery, ExportQuery } from '@voice-memo/shared'
+import { CreateSessionDto, ListSessionsQuery, ExportQuery, ExportFormat } from '@voice-memo/shared'
 
 @Controller('sessions')
 export class SessionController {
@@ -35,13 +35,13 @@ export class SessionController {
     @Query() query: ExportQuery,
     @Res() res: Response,
   ) {
-    const content = await this.sessionService.export(id, userId, query.fmt)
+    const content = await this.sessionService.export(id, userId, query.fmt as ExportFormat)
 
     const contentType = {
       txt: 'text/plain; charset=utf-8',
       md: 'text/markdown; charset=utf-8',
       bilingual: 'text/markdown; charset=utf-8',
-    }[query.fmt]
+    }[query.fmt as ExportFormat]
 
     res.setHeader('Content-Type', contentType)
     res.setHeader('Content-Disposition', `attachment; filename="session-${id}.${query.fmt}"`)

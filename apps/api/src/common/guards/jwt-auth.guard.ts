@@ -1,9 +1,8 @@
-import { Injectable, ExecutionContext, UnauthorizedException } from '@nestjs/common'
+import { Injectable, ExecutionContext, UnauthorizedException, SetMetadata } from '@nestjs/common'
 import { AuthGuard } from '@nestjs/passport'
 import { Reflector } from '@nestjs/core'
 
 export const IS_PUBLIC_KEY = 'isPublic'
-import { SetMetadata } from '@nestjs/common'
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true)
 
 @Injectable()
@@ -21,7 +20,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context)
   }
 
-  handleRequest(err: unknown, user: unknown) {
+  handleRequest(err: any, user: any, _info: any, _context: ExecutionContext): any {
     if (err || !user) {
       throw new UnauthorizedException({ code: 40100, message: '登录已过期，请重新登录' })
     }

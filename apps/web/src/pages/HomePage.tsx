@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { sessionService } from '../../services/sessionService'
-import { useRecognitionStore } from '../../stores/recognitionStore'
+import { sessionService } from '../services/sessionService'
+import { useRecognitionStore } from '../stores/recognitionStore'
 
 function formatDuration(ms: number): string {
   const s = Math.floor(ms / 1000)

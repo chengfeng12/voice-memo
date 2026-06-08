@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { sessionService } from '../../services/sessionService'
+import { sessionService } from '../services/sessionService'
 import type { SessionDetail, UtteranceItem } from '@voice-memo/shared'
 
 export default function SessionDetailPage() {

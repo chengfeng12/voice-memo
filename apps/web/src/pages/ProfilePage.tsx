@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { authService } from '../../services/authService'
-import { useAuthStore } from '../../stores/authStore'
+import { authService } from '../services/authService'
+import { useAuthStore } from '../stores/authStore'
 import type { UserProfile } from '@voice-memo/shared'
 
 export default function ProfilePage() {

@@ -2,7 +2,9 @@
 // 会话 / 语句 / 翻译相关类型
 // ============================================================
 
-export type SessionStatus = 'active' | 'paused' | 'ended'
+import type { SessionStatus, TranslationEngine, ExportFormat } from '../constants/enums'
+
+export type { SessionStatus, TranslationEngine, ExportFormat }
 
 export interface CreateSessionRequest {
   sourceLang?: string
@@ -55,6 +57,4 @@ export interface TranslationItem {
   latencyMs: number
 }
 
-export type TranslationEngine = 'deepl' | 'tencent' | 'fallback'
 
-export type ExportFormat = 'txt' | 'md' | 'bilingual'

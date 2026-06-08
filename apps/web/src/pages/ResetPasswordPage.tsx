@@ -1,6 +1,6 @@
 import { useState, FormEvent } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
-import { authService } from '../../services/authService'
+import { authService } from '../services/authService'
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()

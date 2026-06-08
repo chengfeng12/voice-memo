@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { ConfigService } from '@nestjs/config'
-import * as bcrypt from 'bcryptjs'
+import bcrypt from 'bcryptjs'
 import { randomBytes, createHash } from 'crypto'
 import { PrismaService } from '../../prisma/prisma.service'
 import { LoginDto, RegisterDto, ForgotPasswordDto, ResetPasswordDto } from '@voice-memo/shared'
