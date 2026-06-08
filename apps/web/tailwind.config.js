@@ -4,37 +4,53 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Geist', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['Geist Mono', 'ui-monospace', 'SF Mono', 'monospace'],
+      },
       colors: {
-        primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+        // Accent: Celadon —克制青瓷色，仅用于主操作、聚焦、选中态
+        accent: {
+          50: '#f0fdf8',
+          100: '#dcfcec',
+          200: '#bbf7da',
+          300: '#86efb4',
+          400: '#4ade92',
+          500: '#22c57e',
+          600: '#16a363',
+          700: '#15804d',
+          800: '#166540',
+          900: '#145338',
+          950: '#052e1b',
         },
       },
       animation: {
-        'pulse-recording': 'pulse-recording 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'fade-in': 'fade-in 0.3s ease-out',
-        'breath': 'breath 1.5s ease-in-out infinite',
+        'pulse-recording': 'pulse-recording 1.2s ease-in-out infinite',
+        'fade-in-up': 'fade-in-up 0.25s ease-out',
+        'fade-in': 'fade-in 0.2s ease-out',
+        'blink-cursor': 'blink-cursor 1s step-end infinite',
+        'scale-in': 'scale-in 0.15s ease-out',
       },
       keyframes: {
         'pulse-recording': {
           '0%, 100%': { transform: 'scale(1)', opacity: '1' },
-          '50%': { transform: 'scale(1.05)', opacity: '0.8' },
+          '50%': { transform: 'scale(1.06)', opacity: '0.85' },
         },
-        'fade-in': {
+        'fade-in-up': {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'breath': {
-          '0%, 100%': { opacity: '0.3' },
-          '50%': { opacity: '1' },
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        'blink-cursor': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
+        },
+        'scale-in': {
+          '0%': { transform: 'scale(0.95)', opacity: '0' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
         },
       },
     },

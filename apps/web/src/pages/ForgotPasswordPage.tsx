@@ -26,12 +26,16 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <div className="text-center">
-        <div className="text-4xl mb-4">📧</div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">邮件已发送</h2>
-        <p className="text-sm text-gray-500 mb-6">
-          如果该邮箱已注册，重置链接已发送，请检查收件箱（有效期 15 分钟）
+        <div className="w-12 h-12 rounded-full bg-accent-100 dark:bg-accent-900/40 flex items-center justify-center mx-auto mb-4">
+          <svg className="w-6 h-6 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+          </svg>
+        </div>
+        <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-2 tracking-tight">邮件已发送</h2>
+        <p className="text-sm text-stone-500 dark:text-stone-400 mb-6 max-w-[36ch] mx-auto">
+          如果该邮箱已注册，重置链接已发送至收件箱（有效期 15 分钟）
         </p>
-        <Link to="/login" className="text-primary-600 hover:text-primary-700 font-medium text-sm">
+        <Link to="/login" className="text-accent-600 hover:text-accent-700 dark:text-accent-400 font-medium text-sm transition-colors">
           返回登录
         </Link>
       </div>
@@ -40,20 +44,34 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-900 mb-1">忘记密码</h2>
-      <p className="text-sm text-gray-500 mb-6">输入注册邮箱，我们将发送密码重置链接</p>
+      <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-1 tracking-tight">忘记密码</h2>
+      <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">输入注册邮箱，我们将发送密码重置链接</p>
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        {error && <div className="bg-red-50 text-red-600 text-sm px-4 py-2.5 rounded-lg">{error}</div>}
+        {error && (
+          <div className="bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 text-sm px-4 py-2.5 rounded-xl">{error}</div>
+        )}
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">📧 注册邮箱</label>
-          <input type="email" className="input-field" placeholder="user@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <label className="block text-sm font-medium text-stone-700 dark:text-stone-300 mb-1.5">注册邮箱</label>
+          <input
+            type="email"
+            className="input-field"
+            placeholder="user@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
+
         <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? '发送中...' : '发送重置链接'}
         </button>
       </form>
+
       <p className="mt-4 text-center">
-        <Link to="/login" className="text-sm text-primary-600 hover:text-primary-700">返回登录</Link>
+        <Link to="/login" className="text-sm text-accent-600 hover:text-accent-700 dark:text-accent-400 transition-colors">
+          返回登录
+        </Link>
       </p>
     </div>
   )
