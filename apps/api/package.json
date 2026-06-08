@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "tsc --watch --preserveWatchOutput & sleep 2 && node --watch dist/main",
+    "dev": "nest build && nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/main",
     "build": "nest build",

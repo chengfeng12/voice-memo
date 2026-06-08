@@ -4,8 +4,8 @@
   "packageManager": "pnpm@9.15.4",
   "scripts": {
     "dev": "turbo dev",
-    "dev:api": "pnpm --filter @voice-memo/api dev",
-    "dev:web": "pnpm --filter @voice-memo/web dev",
+    "dev:api": "pnpm build:shared && pnpm --filter @voice-memo/api dev",
+    "dev:web": "pnpm build:shared && pnpm --filter @voice-memo/web dev",
     "dev:desktop": "pnpm --filter @voice-memo/desktop dev",
     "build": "turbo build",
     "build:api": "pnpm --filter @voice-memo/api build",
