@@ -1,0 +1,36 @@
+{
+  "name": "voice-memo",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "turbo dev",
+    "dev:api": "pnpm --filter @voice-memo/api dev",
+    "dev:web": "pnpm --filter @voice-memo/web dev",
+    "dev:desktop": "pnpm --filter @voice-memo/desktop dev",
+    "build": "turbo build",
+    "build:api": "pnpm --filter @voice-memo/api build",
+    "build:web": "pnpm --filter @voice-memo/web build",
+    "build:shared": "pnpm --filter @voice-memo/shared build",
+    "db:generate": "pnpm --filter @voice-memo/api db:generate",
+    "db:migrate": "pnpm --filter @voice-memo/api db:migrate",
+    "db:push": "pnpm --filter @voice-memo/api db:push",
+    "db:seed": "pnpm --filter @voice-memo/api db:seed",
+    "db:studio": "pnpm --filter @voice-memo/api db:studio",
+    "lint": "turbo lint",
+    "lint:fix": "turbo lint:fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "clean": "turbo clean && rm -rf node_modules",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.6.3"
+  }
+}

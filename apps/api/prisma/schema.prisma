@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String
+  nickname      String   @default("")
+  avatarUrl     String?
+  status        String   @default("active")
+  loginAttempts Int      @default(0)
+  lockedUntil   DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions       Session[]
+  refreshTokens  RefreshToken[]
+  passwordResets PasswordReset[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String
+  deviceInfo String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+model PasswordReset {
+  id              String    @id @default(uuid())
+  userId          String
+  resetTokenHash  String
+  expiresAt       DateTime  @default(now())
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resetTokenHash])
+  @@index([userId])
+  @@map("password_resets")
+}
+
+model Session {
+  id            String   @id @default(uuid())
+  userId        String
+  title         String   @default("")
+  sourceLang    String   @default("zh-CN")
+  targetLang    String   @default("en-US")
+  sentenceCount Int      @default(0)
+  durationMs    Int      @default(0)
+  status        String   @default("active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  utterances Utterance[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+  @@map("sessions")
+}
+
+model Utterance {
+  id          String   @id @default(uuid())
+  sessionId   String
+  seq         Int
+  chineseText String
+  startTimeMs Int      @default(0)
+  endTimeMs   Int      @default(0)
+  speakerId   String?
+  confidence  Float    @default(0)
+  createdAt   DateTime @default(now())
+
+  session     Session      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  translation Translation?
+
+  @@unique([sessionId, seq])
+  @@index([sessionId])
+  @@map("utterances")
+}
+
+model Translation {
+  id          String   @id @default(uuid())
+  utteranceId String   @unique
+  englishText String
+  engine      String   @default("deepl")
+  latencyMs   Int      @default(0)
+  retryCount  Int      @default(0)
+  errorMsg    String?
+  createdAt   DateTime @default(now())
+
+  utterance Utterance @relation(fields: [utteranceId], references: [id], onDelete: Cascade)
+
+  @@map("translations")
+}
