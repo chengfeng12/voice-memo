@@ -20,6 +20,9 @@ export class UserService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const existing = await this.prisma.user.findUnique({ where: { id: userId } })
+    if (!existing) throw new NotFoundException('用户不存在')
+
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: { nickname: dto.nickname },

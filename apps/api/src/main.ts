@@ -1,11 +1,16 @@
+import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { ValidationPipe } from '@nestjs/common'
 import cookieParser from 'cookie-parser'
 import helmet from 'helmet'
 import { AppModule } from './app.module'
+import { HttpExceptionFilter } from './common/filters/http-exception.filter'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
+
+  // 全局异常过滤器（输出详细错误日志）
+  app.useGlobalFilters(new HttpExceptionFilter())
 
   // 安全中间件
   app.use(helmet())

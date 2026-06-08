@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { sessionService } from '../services/sessionService'
 import type { SessionItem } from '@voice-memo/shared'
@@ -9,12 +9,13 @@ export default function HistoryPage() {
   const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [pendingKeyword, setPendingKeyword] = useState('')
+  const [searchKeyword, setSearchKeyword] = useState('')
+  const mountedRef = useRef(false)
 
-  const loadSessions = async () => {
+  const loadSessions = useCallback(async (p: number, kw: string) => {
     setLoading(true)
     try {
-      const res = await sessionService.list({ page, pageSize: 20, keyword: pendingKeyword || undefined })
+      const res = await sessionService.list({ page: p, pageSize: 20, keyword: kw || undefined })
       setSessions(res.items)
       setTotalPages(res.pagination.totalPages)
     } catch {
@@ -22,9 +23,16 @@ export default function HistoryPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  useEffect(() => { loadSessions() }, [page])
+  useEffect(() => {
+    // StrictMode 去重：跳过第一次 mount（第二次才是真正的 mount）
+    if (!mountedRef.current) {
+      mountedRef.current = true
+      return
+    }
+    loadSessions(page, searchKeyword)
+  }, [page, searchKeyword, loadSessions])
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr)
@@ -39,23 +47,19 @@ export default function HistoryPage() {
   }
 
   const handleSearch = () => {
-    setPage(1)
-    setPendingKeyword(keyword)
-    // We need to trigger load after state updates. Use a small timeout.
-    setTimeout(() => {
-      setLoading(true)
-      sessionService.list({ page: 1, pageSize: 20, keyword: keyword || undefined }).then((res) => {
-        setSessions(res.items)
-        setTotalPages(res.pagination.totalPages)
-        setLoading(false)
-      })
-    }, 0)
+    if (page === 1 && searchKeyword === keyword) {
+      // 同一搜索条件，强制刷新
+      loadSessions(1, keyword)
+    } else {
+      setPage(1)
+      setSearchKeyword(keyword)
+    }
   }
 
   const handleDelete = async (id: string) => {
     if (!confirm('删除后不可恢复，确定删除吗？')) return
     await sessionService.delete(id)
-    loadSessions()
+    loadSessions(page, searchKeyword)
   }
 
   const statusLabel = (s: string) => {

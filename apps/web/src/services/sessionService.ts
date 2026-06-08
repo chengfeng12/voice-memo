@@ -10,8 +10,8 @@ import type {
 
 export const sessionService = {
   create: async (data?: CreateSessionRequest): Promise<CreateSessionResponse> => {
-    const res = await api.post('/sessions', data || {})
-    return res.data.data
+    const res = await api.post<CreateSessionResponse>('/sessions', data || {})
+    return res.data
   },
 
   list: async (params?: {
@@ -19,13 +19,16 @@ export const sessionService = {
     pageSize?: number
     keyword?: string
   }): Promise<{ items: SessionItem[]; pagination: PaginatedData<never>['pagination'] }> => {
-    const res = await api.get('/sessions', { params })
-    return res.data.data
+    const res = await api.get<{ items: SessionItem[]; pagination: PaginatedData<never>['pagination'] }>(
+      '/sessions',
+      { params },
+    )
+    return res.data
   },
 
   detail: async (id: string): Promise<{ session: SessionDetail; utterances: unknown[] }> => {
-    const res = await api.get(`/sessions/${id}`)
-    return res.data.data
+    const res = await api.get<{ session: SessionDetail; utterances: unknown[] }>(`/sessions/${id}`)
+    return res.data
   },
 
   delete: async (id: string): Promise<void> => {

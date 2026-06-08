@@ -1,10 +1,12 @@
 import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common'
 import { Observable } from 'rxjs'
 import { map } from 'rxjs/operators'
+import { ResCode, ResMessages } from '@voice-memo/shared'
 
 export interface WrappedResponse<T> {
   code: number
   data: T
+  message: string
 }
 
 @Injectable()
@@ -12,7 +14,8 @@ export class TransformInterceptor<T> implements NestInterceptor<T, WrappedRespon
   intercept(_context: ExecutionContext, next: CallHandler): Observable<WrappedResponse<T>> {
     return next.handle().pipe(
       map((data) => ({
-        code: 0,
+        code: ResCode.SUCCESS,
+        message: ResMessages[ResCode.SUCCESS],
         data,
       })),
     )

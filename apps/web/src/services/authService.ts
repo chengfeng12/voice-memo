@@ -11,18 +11,18 @@ import type {
 
 export const authService = {
   login: async (data: LoginRequest): Promise<LoginResponse> => {
-    const res = await api.post('/auth/login', data)
-    return res.data.data
+    const res = await api.post<LoginResponse>('/auth/login', data)
+    return res.data
   },
 
   register: async (data: RegisterRequest): Promise<RegisterResponse> => {
-    const res = await api.post('/auth/register', data)
-    return res.data.data
+    const res = await api.post<RegisterResponse>('/auth/register', data)
+    return res.data
   },
 
   refresh: async (): Promise<RefreshTokenResponse> => {
-    const res = await api.post('/auth/refresh')
-    return res.data.data
+    const res = await api.post<RefreshTokenResponse>('/auth/refresh')
+    return res.data
   },
 
   logout: async (): Promise<void> => {
@@ -38,12 +38,12 @@ export const authService = {
   },
 
   getProfile: async (): Promise<UserProfile> => {
-    const res = await api.get('/user/profile')
-    return res.data.data
+    const res = await api.get<UserProfile>('/user/profile')
+    return res.data
   },
 
   updateProfile: async (data: UpdateProfileRequest): Promise<Partial<UserProfile>> => {
-    const res = await api.patch('/user/profile', data)
-    return res.data.data
+    const res = await api.patch<Partial<UserProfile>>('/user/profile', data)
+    return res.data
   },
 }

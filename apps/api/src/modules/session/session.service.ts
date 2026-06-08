@@ -26,6 +26,13 @@ export class SessionService {
     }
   }
 
+  private readonly SORT_FIELD_MAP: Record<string, string> = {
+    created_at: 'createdAt',
+    updated_at: 'updatedAt',
+    sentence_count: 'sentenceCount',
+    duration_ms: 'durationMs',
+  }
+
   async list(userId: string, query: ListSessionsQuery) {
     const { page = 1, pageSize = 20, keyword, sortBy = 'created_at', sortOrder = 'desc' } = query
 
@@ -35,10 +42,12 @@ export class SessionService {
       where.title = { contains: keyword }
     }
 
+    const prismaSortField = this.SORT_FIELD_MAP[sortBy] || 'createdAt'
+
     const [items, total] = await Promise.all([
       this.prisma.session.findMany({
         where,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: { [prismaSortField]: sortOrder },
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: {

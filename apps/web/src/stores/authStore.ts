@@ -47,7 +47,6 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true })
         try {
           const res = await authService.register(data)
-          debugger
           set({
             user: res.user,
             accessToken: res.accessToken,
