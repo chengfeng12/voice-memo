@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { authService } from '../services/authService'
+import Icon from '../components/icons/Icon'
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
@@ -34,9 +35,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="text-center">
         <div className="w-12 h-12 rounded-full bg-accent-100 dark:bg-accent-900/40 flex items-center justify-center mx-auto mb-4">
-          <svg className="w-6 h-6 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+          <Icon name="check-circle" className="w-6 h-6 text-accent-600 dark:text-accent-400" />
         </div>
         <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-2 tracking-tight">密码重置成功</h2>
         <p className="text-sm text-stone-500 dark:text-stone-400 mb-6">请使用新密码登录</p>

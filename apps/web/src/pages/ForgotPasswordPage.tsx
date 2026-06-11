@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { authService } from '../services/authService'
+import Icon from '../components/icons/Icon'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -27,9 +28,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className="text-center">
         <div className="w-12 h-12 rounded-full bg-accent-100 dark:bg-accent-900/40 flex items-center justify-center mx-auto mb-4">
-          <svg className="w-6 h-6 text-accent-600 dark:text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-          </svg>
+          <Icon name="envelope" className="w-6 h-6 text-accent-600 dark:text-accent-400" />
         </div>
         <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-2 tracking-tight">邮件已发送</h2>
         <p className="text-sm text-stone-500 dark:text-stone-400 mb-6 max-w-[36ch] mx-auto">

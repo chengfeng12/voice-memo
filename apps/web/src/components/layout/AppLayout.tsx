@@ -1,6 +1,7 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../stores/authStore'
 import { useState, useRef, useEffect } from 'react'
+import Icon from '../icons/Icon'
 
 const navItems = [
   { path: '/', label: '识别' },
@@ -82,15 +83,7 @@ export default function AppLayout() {
               className="w-8 h-8 flex items-center justify-center rounded-full text-stone-400 hover:text-stone-600 dark:text-stone-500 dark:hover:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-all duration-150"
               aria-label="切换暗色模式"
             >
-              {dark ? (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              ) : (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              )}
+              <Icon name={dark ? 'sun' : 'moon'} className="w-4 h-4" />
             </button>
 
             {/* 用户菜单 */}
@@ -105,15 +98,10 @@ export default function AppLayout() {
                 <span className="hidden sm:inline text-sm font-medium text-stone-700 dark:text-stone-300">
                   {user?.nickname || user?.email?.split('@')[0]}
                 </span>
-                <svg
+                <Icon
+                  name="chevron-down"
                   className={`w-4 h-4 text-stone-400 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
+                />
               </button>
 
               {menuOpen && (

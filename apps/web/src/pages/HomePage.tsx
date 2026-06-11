@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { sessionService } from '../services/sessionService'
+import { asrWsService } from '../services/wsService'
 import { useRecognitionStore } from '../stores/recognitionStore'
+import Icon from '../components/icons/Icon'
+import { useAudioCapture, isAudioWorkletSupported } from '../hooks/useAudioCapture'
 
 function formatDuration(ms: number): string {
   const s = Math.floor(ms / 1000)
@@ -18,70 +21,194 @@ export default function HomePage() {
     durationMs,
     startSession,
     setStatus,
+    startTimer,
+    stopTimer,
     reset,
   } = useRecognitionStore()
-  const [isStarting, setIsStarting] = useState(false)
 
+  const [startStep, setStartStep] = useState<'idle' | 'creating_session' | 'requesting_mic' | 'connecting' | 'ready'>('idle')
+  const [error, setError] = useState<string | null>(null)
+
+  // ---- Audio Capture ----
+  const onAudioChunk = useCallback((chunk: ArrayBuffer) => {
+    asrWsService.sendAudioFrame(chunk)
+  }, [])
+
+  const capture = useAudioCapture(
+    { sampleRate: 16000, chunkSamples: 1600 },
+    onAudioChunk,
+  )
+
+  // Automatically sync audio capture state to timer
+  const prevCaptureStatus = useRef(capture.state.status)
+  useEffect(() => {
+    const prev = prevCaptureStatus.current
+    const curr = capture.state.status
+    prevCaptureStatus.current = curr
+
+    if (prev !== 'recording' && curr === 'recording') {
+      startTimer()
+    }
+    if (prev === 'recording' && curr !== 'recording') {
+      stopTimer()
+    }
+  }, [capture.state.status, startTimer, stopTimer])
+
+  // ---- Handlers ----
   const handleStart = async () => {
-    setIsStarting(true)
+    setError(null)
+    setStartStep('creating_session')
+
     try {
+      // Step 1: 创建后端会话
       const session = await sessionService.create({ sourceLang: 'zh-CN', targetLang: 'en-US' })
       startSession(session.id)
-      setStatus('recording')
-    } catch {
-      alert('创建会话失败，请稍后重试')
-    } finally {
-      setIsStarting(false)
+
+      // Step 2: 请求麦克风权限 & 初始化 AudioContext
+      setStartStep('requesting_mic')
+      await capture.request()
+      if (capture.state.status === 'error') {
+        // capture.request 内部已设置 error state
+        return
+      }
+
+      // Step 3: 连接 WebSocket
+      setStartStep('connecting')
+      asrWsService.connect(session.id)
+
+      // Step 4: 开始采集
+      capture.start()
+      setStartStep('ready')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '启动失败，请重试'
+      setError(message)
+      setStartStep('idle')
     }
   }
 
   const handlePause = () => {
-    setStatus(status === 'paused' ? 'recording' : 'paused')
+    if (capture.state.status === 'recording') {
+      capture.pause()
+      asrWsService.sendControl('pause')
+      setStatus('paused')
+    } else {
+      // resume
+      capture.start()
+      asrWsService.sendControl('resume')
+      setStatus('recording')
+    }
   }
 
   const handleStop = () => {
+    capture.stop()
+    asrWsService.sendControl('end')
+    asrWsService.disconnect()
+    stopTimer()
     setStatus('ended')
+    setStartStep('idle')
   }
 
   const handleNewSession = () => {
     reset()
+    setError(null)
+    setStartStep('idle')
   }
 
-  // ===== Idle State =====
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      capture.stop()
+      asrWsService.disconnect()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // ---- Browser compatibility warning ----
+  if (status === 'idle' && startStep === 'idle' && !isAudioWorkletSupported()) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-64px)] px-4 text-center">
+        <div className="card p-8 max-w-md">
+          <Icon name="exclamation-triangle" className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-stone-900 dark:text-stone-100 mb-2">
+            浏览器不支持
+          </h3>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            请使用最新版 Chrome、Edge 或 Firefox 浏览器访问，并在 HTTPS 环境下使用麦克风功能。
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  // ===== Idle / Starting State =====
   if (status === 'idle') {
+    const isLoading = startStep !== 'idle'
+
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-64px)] px-4 text-center">
         {/* 大圆麦克风按钮 */}
         <div className="relative mb-10">
-          {/* Outer pulse ring */}
-          <div className="absolute inset-0 w-28 h-28 rounded-full bg-accent-200/40 dark:bg-accent-900/20 animate-pulse-recording" />
-          <button
-            onClick={handleStart}
-            disabled={isStarting}
-            className="relative w-28 h-28 rounded-full bg-accent-600 hover:bg-accent-700
-                       text-white flex items-center justify-center
-                       shadow-lg shadow-accent-500/20
-                       active:scale-95 transition-all duration-200
-                       disabled:opacity-50 disabled:active:scale-100"
-          >
-            <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-            </svg>
-          </button>
+          {isLoading ? (
+            // Loading spinner
+            <div className="relative w-28 h-28 rounded-full bg-accent-600 text-white flex items-center justify-center shadow-lg shadow-accent-500/20">
+              <Icon name="spinner" className="w-10 h-10" strokeWidth={3} />
+            </div>
+          ) : (
+            <>
+              <div className="absolute inset-0 w-28 h-28 rounded-full bg-accent-200/40 dark:bg-accent-900/20 animate-pulse-recording" />
+              <button
+                onClick={handleStart}
+                className="relative w-28 h-28 rounded-full bg-accent-600 hover:bg-accent-700
+                           text-white flex items-center justify-center
+                           shadow-lg shadow-accent-500/20
+                           active:scale-95 transition-all duration-200"
+              >
+                <Icon name="microphone" className="w-10 h-10" />
+              </button>
+            </>
+          )}
         </div>
 
-        <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
-          点击麦克风开始识别
-        </h2>
-        <p className="text-stone-500 dark:text-stone-400 text-sm max-w-[40ch]">
-          说的每一句话，即刻变成中英双语文字
-        </p>
+        {/* 状态文案 */}
+        {isLoading ? (
+          <>
+            <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
+              {startStep === 'creating_session' && '创建会话中...'}
+              {startStep === 'requesting_mic' && '正在请求麦克风权限...'}
+              {startStep === 'connecting' && '正在连接语音服务...'}
+            </h2>
+            <p className="text-stone-500 dark:text-stone-400 text-sm">
+              请稍候
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
+              点击麦克风开始识别
+            </h2>
+            <p className="text-stone-500 dark:text-stone-400 text-sm max-w-[40ch]">
+              说的每一句话，即刻变成中英双语文字
+            </p>
+          </>
+        )}
+
+        {/* 错误提示 */}
+        {error && (
+          <div className="mt-4 px-4 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <p className="text-sm text-red-700 dark:text-red-400">{error}</p>
+            <button
+              onClick={() => { setError(null); setStartStep('idle') }}
+              className="mt-1 text-xs text-red-600 dark:text-red-500 underline"
+            >
+              重试
+            </button>
+          </div>
+        )}
       </div>
     )
   }
 
   // ===== Active / Ended State =====
-  const isActive = status === 'recording' || status === 'paused'
   const isEnded = status === 'ended'
 
   return (
@@ -91,21 +218,22 @@ export default function HomePage() {
         <div className="flex items-center gap-3">
           {/* 状态指示灯 */}
           <div className={
-            status === 'recording' ? 'status-dot-recording' :
-            status === 'paused' ? 'status-dot-paused' :
+            capture.state.status === 'recording' ? 'status-dot-recording' :
+            capture.state.status === 'paused' ? 'status-dot-paused' :
             'status-dot-stopped'
           } />
 
           <span className="text-sm font-medium text-stone-700 dark:text-stone-300">
-            {status === 'recording' ? '识别中' : status === 'paused' ? '已暂停' : '已结束'}
+            {capture.state.status === 'recording' ? '识别中' :
+             capture.state.status === 'paused' ? '已暂停' : '已结束'}
           </span>
 
-          {/* 计时器 — mono font */}
+          {/* 计时器 */}
           <span className="font-mono text-sm text-stone-500 dark:text-stone-400 tabular-nums">
             {formatDuration(durationMs)}
           </span>
 
-          {isActive && currentPartial && (
+          {!isEnded && currentPartial && (
             <span className="hidden sm:inline text-xs text-accent-600 dark:text-accent-400 animate-pulse">
               实时转写中...
             </span>
@@ -125,21 +253,11 @@ export default function HomePage() {
           ) : (
             <>
               <button onClick={handlePause} className="btn-secondary text-sm">
-                {status === 'paused' ? (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-                  </svg>
-                ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
-                  </svg>
-                )}
-                {status === 'paused' ? '继续' : '暂停'}
+                <Icon name={capture.state.status === 'paused' ? 'play' : 'pause'} className="w-4 h-4" />
+                {capture.state.status === 'paused' ? '继续' : '暂停'}
               </button>
               <button onClick={handleStop} className="btn-danger text-sm">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
-                </svg>
+                <Icon name="stop" className="w-4 h-4" />
                 停止
               </button>
             </>
@@ -147,7 +265,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 双语对照区 — 适度偏移（左侧中文，右侧英文） */}
+      {/* 双语对照区 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* 中文 */}
         <div className="card p-5">
@@ -166,13 +284,13 @@ export default function HomePage() {
                 <span className="inline-block w-0.5 h-4 bg-accent-500 ml-0.5 animate-blink-cursor align-middle" />
               </p>
             )}
-            {utterances.length === 0 && !currentPartial && (
+            {utterances.length === 0 && !currentPartial && !isEnded && (
               <p className="text-sm text-stone-300 dark:text-stone-700 italic">开始说话...</p>
             )}
           </div>
         </div>
 
-        {/* English — 略偏右的视觉偏移 */}
+        {/* English */}
         <div className="card p-5 lg:translate-y-2">
           <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-500 uppercase tracking-wider mb-4 pb-3 border-b border-stone-100 dark:border-stone-800">
             English (US)
@@ -184,16 +302,13 @@ export default function HomePage() {
                   <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed">{u.translation.englishText}</p>
                 ) : (
                   <div className="flex items-center gap-2 text-stone-300 dark:text-stone-600">
-                    <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
+                    <Icon name="spinner" className="w-3 h-3" strokeWidth={4} />
                     <span className="text-xs">翻译中...</span>
                   </div>
                 )}
               </div>
             ))}
-            {utterances.length === 0 && !currentPartial && (
+            {utterances.length === 0 && !currentPartial && !isEnded && (
               <p className="text-sm text-stone-300 dark:text-stone-700 italic">Waiting for speech...</p>
             )}
           </div>
